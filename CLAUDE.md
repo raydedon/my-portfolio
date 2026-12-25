@@ -5,36 +5,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev       # Start dev server (Next.js on http://localhost:3000)
+npm run dev       # Dev server on http://localhost:3000
 npm run build     # Production build
-npm run start     # Serve production build locally
-npm run lint      # ESLint via Next.js
+npm run start     # Serve the production build
+npm run lint      # eslint . (flat config, eslint.config.mjs)
+npx tsc --noEmit  # Type check
 ```
 
-There are no tests in this project.
+There is no test framework. `tsc` reads generated route types in `.next/`, so errors pointing into `.next/types` for routes that don't exist mean that output is stale; rebuild before investigating.
 
 ## Architecture
 
-Single-page Next.js 14 (App Router) portfolio site with MUI v5 as the primary UI library. Tailwind is configured but MUI's `sx` prop is used for all styling — avoid mixing Tailwind utility classes with MUI components.
+Personal portfolio: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4.
 
-**Key files:**
-- [src/app/layout.tsx](src/app/layout.tsx) — root layout; wraps the app in `AppRouterCacheProvider` (Emotion SSR for Next.js App Router, from `@mui/material-nextjs/v13-appRouter`) + `ThemeProvider`
-- [src/theme.ts](src/theme.ts) — MUI theme (light mode, Roboto font); must be `'use client'`
-- [src/app/page.tsx](src/app/page.tsx) — single route, renders `<Profile>`
-- [src/component/navbar/NavBar.tsx](src/component/navbar/NavBar.tsx) — responsive AppBar with mobile Drawer; nav items (`Home`, `About`, `Contact`) are currently placeholder buttons with no routing
-- [src/component/profile/Profile.tsx](src/component/profile/Profile.tsx) — hero section with avatar, typewriter headline (via `react-simple-typewriter`), bio, social links, and resume PDF link
+**Routes** (`src/app/`):
+- `/` stacks three sections: `Profile`, `Blogs`, `Contact`
+- `/blogs` renders the same `Blogs` section on its own
+- `/blogs/[slug]` is statically generated from `blogData.ts`
+- `POST /api/contact` sends mail with nodemailer
 
-Components are placed under `src/component/<feature>/`. All components use `'use client'` because they rely on MUI or interactive hooks.
+**Blog content** is data, not Markdown or a CMS: posts are objects in [src/component/blogs/blogData.ts](src/component/blogs/blogData.ts) (`sections` of headings and plain-string paragraphs). Architecture diagrams are hand-written SVG components, selected by the post's `diagram` field. A new diagram needs the component, a new member in the `diagram` union, and a branch in `BlogArticle.tsx`. The heading in `Blogs.tsx` hardcodes the number of posts ("Two architecture stories").
 
-## Known quirks
+**Contact flow**: `Contact.tsx` posts JSON to the API route and shows the returned `message` in a Sonner toast (`Toaster` is mounted in the root layout). The route needs the variables in `.env.example` (copy to `.env.local`) and returns 500 if any is missing. The recipient address is hardcoded in the route. User input placed in the HTML email must go through `escapeHtml`.
 
-- `@mui/material` is listed under `devDependencies` rather than `dependencies` in `package.json` — this is intentional for this setup but worth noting if adding new packages.
-- Two fonts are loaded: `Inter` applied as a CSS class on `<body>` in the layout, and `Roboto` registered in the MUI theme (used by all MUI Typography). The Roboto theme font takes precedence for MUI components.
+**Navigation**: `NavBar` is rendered by the root layout and is `fixed`, so pages need top padding and anchor targets need `scroll-mt-*` (the Contact link is `/#contact`).
 
-## ESLint rules
+## Styling and UI
 
-Enforced beyond `next/core-web-vitals`: `no-unused-vars` (error), `no-undef` (error), single quotes, and space inside object curly braces.
+- Use Tailwind utility classes. There is no `tailwind.config`; theme tokens live in `src/app/globals.css` (`@theme inline` and CSS variables).
+- Two similarly named folders: `src/component/<feature>/` holds the app's own components, while `src/components/ui/` is where the shadcn CLI writes primitives (`components.json`: `base-nova` style, built on Base UI, lucide icons).
+- `@/*` maps to `src/*`. Merge class names with `cn` from `@/lib/utils`.
+- Add `'use client'` only to components that need state, effects or browser APIs; the blog components are server components.
 
-## Static assets
+## Code style
 
-Resume PDF and cover letter live in `public/assets/`. Profile photo is at `public/images/dp.jpeg`.
+ESLint extends `eslint-config-next/core-web-vitals` and makes these errors: single quotes, spaces inside object braces, `no-unused-vars`, `no-undef`.
