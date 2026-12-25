@@ -18,7 +18,7 @@ export const blogPosts: BlogPost[] = [
         slug: 'microfrontends',
         title: 'Microfrontends with Turborepo and Vercel',
         date: 'Apr 2026',
-        previewUrl: 'https://turbo-repo-project-blogs.vercel.app',
+        previewUrl: 'https://microfrontends.animeshray.space/',
         diagram: 'microfrontends',
         summary:
             'How I split the users and blogs experiences into independently deployable frontends inside one Turborepo and shipped them cleanly on Vercel.',
@@ -60,7 +60,7 @@ export const blogPosts: BlogPost[] = [
         slug: 'federated-graphql',
         title: 'Federated GraphQL in a Turborepo',
         date: 'Apr 2026',
-        previewUrl: 'https://turbo-repo-project-blogs.vercel.app/',
+        previewUrl: 'https://microfrontends.animeshray.space/',
         diagram: 'federated-graphql',
         summary:
             'How I structured GraphQL federation in my Turborepo so domain services could expose their own schemas while still presenting a unified graph to clients.',
